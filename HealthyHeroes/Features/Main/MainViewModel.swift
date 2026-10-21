@@ -5,6 +5,8 @@ import Foundation
 final class MainViewModel: ObservableObject {
     @Published private(set) var profile: ChildProfile?
     @Published private(set) var errorMessage: String?
+    @Published private(set) var isLoading = true
+    @Published private(set) var hasLoaded = false
     @Published private var mapConfig: MapConfig?
 
     private let profileRepository: any ProfileRepository
@@ -80,19 +82,32 @@ final class MainViewModel: ObservableObject {
     }
 
     func load() async {
+        isLoading = !hasLoaded
+        errorMessage = nil
+        defer { isLoading = false }
         do {
-            mapConfig = try gameConfigRepository.mapConfig()
-            if let loadedProfile = try await profileRepository.loadProfile() {
-                profile = loadedProfile
+            let loadedConfig = try gameConfigRepository.mapConfig()
+            let nextProfile: ChildProfile
+            let loadedProfile = try await profileRepository.loadProfile()
+            try Task.checkCancellation()
+            if let loadedProfile {
+                nextProfile = loadedProfile
             } else {
                 let starterProfile = ChildProfile.starter(
                     quests: try gameConfigRepository.starterQuests()
                 )
                 try await profileRepository.saveProfile(starterProfile)
-                profile = starterProfile
+                nextProfile = starterProfile
             }
+            try Task.checkCancellation()
+            mapConfig = loadedConfig
+            profile = nextProfile
+            hasLoaded = true
             errorMessage = nil
+        } catch is CancellationError {
+            return
         } catch {
+            guard !Task.isCancelled else { return }
             errorMessage = "Could not load the hero profile."
         }
     }

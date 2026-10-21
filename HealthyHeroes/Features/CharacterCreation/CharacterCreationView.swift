@@ -274,6 +274,9 @@ private struct HeroFaceThumbnail: View {
 
 struct HeroArtwork: View {
     static let canvasAspectHeight: CGFloat = 2_632 / 2_500
+    // Calibrated export origins on the 2500×2632 clothing artboard.
+    private static let squareLayerOriginY: CGFloat = 53 / 2_500
+    private static let bodyLayerOriginX: CGFloat = -8 / 2_500
 
     let appearance: CharacterAppearance
     let equippedItemIDs: [WardrobeItemID]
@@ -352,7 +355,7 @@ struct HeroArtwork: View {
                 }
 
                 if equippedItemIDs.contains("wardrobe_leaf_cape") {
-                    squareLayer(
+                    canvasLayer(
                         assetID: "wardrobe_leaf_cape",
                         canvasWidth: canvasWidth,
                         canvasHeight: canvasHeight
@@ -378,6 +381,10 @@ struct HeroArtwork: View {
             Color.clear
         }
         .frame(width: canvasWidth, height: canvasWidth)
+        .offset(
+            x: assetID == bodyAssetID ? canvasWidth * Self.bodyLayerOriginX : 0,
+            y: canvasWidth * Self.squareLayerOriginY
+        )
         .frame(width: canvasWidth, height: canvasHeight, alignment: .top)
     }
 

@@ -6,13 +6,15 @@ final class InMemoryProfileRepository: GameStateRepository {
     private(set) var savedProfiles: [ChildProfile] = []
     private(set) var entries: [FoodLogEntry] = []
     var commitError: Error?
+    private(set) var loadCount = 0
 
     init(profile: ChildProfile? = nil) {
         self.profile = profile
     }
 
     func loadProfile() async throws -> ChildProfile? {
-        profile
+        loadCount += 1
+        return profile
     }
 
     func saveProfile(_ profile: ChildProfile) async throws {

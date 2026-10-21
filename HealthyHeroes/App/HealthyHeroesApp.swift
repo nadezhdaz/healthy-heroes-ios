@@ -155,11 +155,12 @@ private struct AppRootView: View {
     }
 }
 
-private struct RootFlowView: View {
+struct RootFlowView: View {
     private enum RootState {
         case loading
         case onboarding
         case main
+        case failed
     }
 
     @State private var rootState: RootState = .loading
@@ -174,11 +175,17 @@ private struct RootFlowView: View {
                 ZStack {
                     GameDesign.cream
                         .ignoresSafeArea()
-                    ProgressView()
-                        .tint(GameDesign.green)
+                    GameLoadingView()
                 }
             case .onboarding:
                 StartView(router: container.router, eventBus: container.eventBus)
+            case .failed:
+                ZStack {
+                    GameDesign.cream.ignoresSafeArea()
+                    GameLoadErrorView(message: "Could not load your profile. Please try again.") {
+                        Task { await loadInitialState() }
+                    }
+                }
             case .main:
                 MainView(
                     viewModel: MainViewModel(
@@ -191,7 +198,9 @@ private struct RootFlowView: View {
             }
         }
         .task {
-            await loadInitialState()
+            if case .loading = rootState {
+                await loadInitialState()
+            }
         }
         .onAppear {
             cancellable = container.eventBus.events.sink { event in
@@ -203,11 +212,16 @@ private struct RootFlowView: View {
     }
 
     private func loadInitialState() async {
+        rootState = .loading
         do {
             let profile = try await container.profileRepository.loadProfile()
+            try Task.checkCancellation()
             rootState = profile?.character.selectedClass == nil ? .onboarding : .main
+        } catch is CancellationError {
+            return
         } catch {
-            rootState = .onboarding
+            guard !Task.isCancelled else { return }
+            rootState = .failed
         }
     }
 }

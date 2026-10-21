@@ -4,6 +4,8 @@ struct QuestsView: View {
     @State private var quests: [Quest] = []
     @State private var selectedTab: QuestTab = .daily
     @State private var errorMessage: String?
+    @State private var isLoading = true
+    @State private var hasLoaded = false
 
     let profileRepository: any ProfileRepository
     let eventBus: AppEventBus
@@ -32,7 +34,9 @@ struct QuestsView: View {
                     RoundedRectangle(cornerRadius: 28, style: .continuous)
                         .fill(GameDesign.cream.opacity(0.94))
 
-                    if let errorMessage {
+                    if isLoading {
+                        GameLoadingView()
+                    } else if let errorMessage {
                         VStack(spacing: 16) {
                             Text(errorMessage).multilineTextAlignment(.center)
                             Button("Retry") { Task { await load() } }
@@ -41,13 +45,13 @@ struct QuestsView: View {
                         }
                         .padding(24)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    } else if visibleQuests.isEmpty {
+                    } else if hasLoaded && visibleQuests.isEmpty {
                         GameEmptyStateView(
                             title: "No quests yet",
                             systemImage: "sparkles",
                             message: "There are no quests in this section yet."
                         )
-                    } else {
+                    } else if hasLoaded {
                         ScrollView {
                             LazyVGrid(
                                 columns: [GridItem(.adaptive(minimum: min(260, max(1, size.width - 56))), spacing: 16)],
@@ -78,10 +82,18 @@ struct QuestsView: View {
 
     @MainActor
     private func load() async {
+        isLoading = !hasLoaded
+        errorMessage = nil
+        defer { isLoading = false }
         do {
-            quests = try await profileRepository.loadProfile()?.quests ?? []
-            errorMessage = nil
+            let loadedQuests = try await profileRepository.loadProfile()?.quests ?? []
+            try Task.checkCancellation()
+            quests = loadedQuests
+            hasLoaded = true
+        } catch is CancellationError {
+            return
         } catch {
+            guard !Task.isCancelled else { return }
             errorMessage = "Could not load your quests. Please try again."
         }
     }

@@ -34,7 +34,7 @@ struct MapView: View {
                     .background(GameDesign.cream, in: RoundedRectangle(cornerRadius: 20))
                     .padding(24)
                 } else if !isLoaded {
-                    ProgressView("Loading your map…")
+                    GameLoadingView()
                 }
 
                 VStack {
@@ -91,9 +91,12 @@ struct MapView: View {
 
     @MainActor
     private func load() async {
+        errorMessage = nil
         do {
             let config = try mapConfigRepository.mapConfig()
-            guard let profile = try await profileRepository.loadProfile() else {
+            let loadedProfile = try await profileRepository.loadProfile()
+            try Task.checkCancellation()
+            guard let profile = loadedProfile else {
                 throw UseCaseError.missingProfile
             }
             mapConfig = config
@@ -106,6 +109,7 @@ struct MapView: View {
         } catch is CancellationError {
             // Leaving early keeps the previous position so unseen progress can replay.
         } catch {
+            guard !Task.isCancelled else { return }
             errorMessage = "Could not load your map progress. Please try again."
         }
     }

@@ -2,9 +2,16 @@ import SwiftUI
 
 struct MainView: View {
     @StateObject private var viewModel: MainViewModel
+    @State private var artworkIDs: Set<String> = []
+    @State private var loadedArtworkIDs: Set<String> = []
+    @State private var preparedImages: [String: UIImage] = [:]
 
     private let backgroundAssetID: String
     private let backgroundArtworkAspectRatio: CGFloat
+
+    private var isArtworkReady: Bool {
+        !artworkIDs.isEmpty && artworkIDs.isSubset(of: loadedArtworkIDs)
+    }
 
     init(
         viewModel: MainViewModel,
@@ -17,46 +24,73 @@ struct MainView: View {
     }
 
     var body: some View {
-        GeometryReader { proxy in
-            if proxy.size.width < proxy.size.height {
-                PhoneMainHub(viewModel: viewModel)
-            } else {
-            VStack(spacing: 0) {
-            GeometryReader { sceneProxy in
-            let artworkSize = fittedArtworkSize(in: sceneProxy.size)
-            ZStack {
-                MainHubBackdrop(
-                    assetID: backgroundAssetID,
-                    artworkSize: artworkSize
-                )
+        ZStack {
+            GameDesign.cream.ignoresSafeArea()
+            if viewModel.hasLoaded {
+                GeometryReader { proxy in
+                    if proxy.size.width < proxy.size.height {
+                        PhoneMainHub(viewModel: viewModel)
+                    } else {
+                        VStack(spacing: 0) {
+                            GeometryReader { sceneProxy in
+                                let artworkSize = fittedArtworkSize(in: sceneProxy.size)
+                                ZStack {
+                                    MainHubBackdrop(
+                                        assetID: backgroundAssetID,
+                                        artworkSize: artworkSize
+                                    )
 
-                MainHubScene(
-                    size: artworkSize,
-                    progressValue: viewModel.progressValue,
-                    selectedClass: viewModel.selectedClass,
-                    appearance: viewModel.appearance,
-                    equippedItemIDs: viewModel.equippedItemIDs,
-                    highlightsFoodLog: viewModel.profile?.onboarding.hasCompletedFirstFoodLog == false,
-                    goBack: viewModel.goBack,
-                    openRewards: viewModel.openRewards,
-                    openSettings: viewModel.openSettings,
-                    openMap: viewModel.openMap,
-                    openQuests: viewModel.openQuests,
-                    openFoodDiary: viewModel.openFoodLog,
-                    openMiniGames: viewModel.openMiniGames,
-                    openWardrobe: viewModel.openWardrobe
-                )
-                .frame(width: artworkSize.width, height: artworkSize.height)
+                                    MainHubScene(
+                                        size: artworkSize,
+                                        progressValue: viewModel.progressValue,
+                                        selectedClass: viewModel.selectedClass,
+                                        appearance: viewModel.appearance,
+                                        equippedItemIDs: viewModel.equippedItemIDs,
+                                        highlightsFoodLog: viewModel.profile?.onboarding.hasCompletedFirstFoodLog == false,
+                                        goBack: viewModel.goBack,
+                                        openRewards: viewModel.openRewards,
+                                        openSettings: viewModel.openSettings,
+                                        openMap: viewModel.openMap,
+                                        openQuests: viewModel.openQuests,
+                                        openFoodDiary: viewModel.openFoodLog,
+                                        openMiniGames: viewModel.openMiniGames,
+                                        openWardrobe: viewModel.openWardrobe
+                                    )
+                                    .frame(width: artworkSize.width, height: artworkSize.height)
+                                }
+                                .frame(width: sceneProxy.size.width, height: sceneProxy.size.height)
+                            }
+                            HStack {
+                                Button("Sticker Album", systemImage: "star.square.fill", action: viewModel.openStickerAlbum)
+                                    .buttonStyle(.borderedProminent)
+                                    .tint(GameDesign.green)
+                                MainGuidance(viewModel: viewModel)
+                            }
+                            .padding(.horizontal)
+                            .padding(.vertical, 8)
+                        }
+                    }
+                }
+                .environment(\.preparedDesignImages, preparedImages)
+                .allowsHitTesting(isArtworkReady)
+                .accessibilityHidden(!isArtworkReady)
+                .onPreferenceChange(DesignImageReadinessKey.self) { readiness in
+                    guard !readiness.isEmpty else { return }
+                    artworkIDs = Set(readiness.keys)
+                }
             }
-            .frame(width: sceneProxy.size.width, height: sceneProxy.size.height)
-            }
-                HStack {
-                    Button("Sticker Album", systemImage: "star.square.fill", action: viewModel.openStickerAlbum)
-                        .buttonStyle(.borderedProminent)
-                        .tint(GameDesign.green)
-                    MainGuidance(viewModel: viewModel)
-                }.padding(.horizontal).padding(.vertical, 8)
-            }
+        }
+        .overlay {
+            if !viewModel.hasLoaded || !isArtworkReady {
+                ZStack {
+                    GameDesign.cream.ignoresSafeArea()
+                    if viewModel.isLoading || (viewModel.hasLoaded && !isArtworkReady) {
+                        GameLoadingView()
+                    } else if let errorMessage = viewModel.errorMessage {
+                        GameLoadErrorView(message: errorMessage) { Task { await viewModel.load() } }
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                }
             }
         }
         .toolbar(.hidden, for: .navigationBar)
@@ -64,15 +98,32 @@ struct MainView: View {
         .task {
             await viewModel.load()
         }
-        .overlay {
-            if let errorMessage = viewModel.errorMessage {
-                Text(errorMessage)
-                    .font(.callout)
-                    .padding()
-                    .background(.thinMaterial)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+        .task(id: artworkIDs) {
+            await prepareArtwork()
+        }
+        .overlay(alignment: .bottom) {
+            if viewModel.hasLoaded, let errorMessage = viewModel.errorMessage {
+                GameLoadErrorView(message: errorMessage) { Task { await viewModel.load() } }
             }
         }
+    }
+
+    private func prepareArtwork() async {
+        guard !artworkIDs.isEmpty, !isArtworkReady else { return }
+        let requestedIDs = artworkIDs
+        let resolver = AssetResolver()
+        var images: [String: UIImage] = [:]
+        for assetID in requestedIDs {
+            guard !Task.isCancelled else { return }
+            if let image = preparedImages[assetID] {
+                images[assetID] = image
+            } else {
+                images[assetID] = await resolver.uiImage(for: assetID)
+            }
+        }
+        guard !Task.isCancelled else { return }
+        preparedImages = images
+        loadedArtworkIDs = requestedIDs
     }
 
     private func fittedArtworkSize(in containerSize: CGSize) -> CGSize {

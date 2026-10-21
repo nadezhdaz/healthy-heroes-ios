@@ -1,0 +1,262 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {
+
+    },
+    "%@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "%@ costume preview" : {
+
+    },
+    "%lld of %lld collected" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld collected"
+          }
+        }
+      }
+    },
+    "%lld percent" : {
+
+    },
+    "%lld XP" : {
+
+    },
+    "%lld XP earned" : {
+
+    },
+    "%lld/%lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "%lld%%" : {
+
+    },
+    "+%lld XP" : {
+
+    },
+    "Achievements" : {
+
+    },
+    "Add a healthy choice that is not in the list." : {
+
+    },
+    "Add to Food Log" : {
+
+    },
+    "Available" : {
+
+    },
+    "Back" : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Choose %@" : {
+
+    },
+    "Choose a fruit, vegetable, water or healthy meal. One tap helps your hero grow!" : {
+
+    },
+    "Choose an option" : {
+
+    },
+    "Close" : {
+
+    },
+    "Collected" : {
+
+    },
+    "Complete a quest to discover your first reward." : {
+
+    },
+    "Completed ✓" : {
+
+    },
+    "Completed map node" : {
+
+    },
+    "Continue" : {
+
+    },
+    "Create your hero" : {
+
+    },
+    "Current map node" : {
+
+    },
+    "Customize your hero" : {
+
+    },
+    "Equipped" : {
+
+    },
+    "First Session Guide" : {
+
+    },
+    "Food name" : {
+
+    },
+    "Healthy Heroes" : {
+
+    },
+    "Hero preview" : {
+
+    },
+    "Hero progress" : {
+
+    },
+    "HERO'S FOOD" : {
+
+    },
+    "Knight and Princess are ready. More heroes unlock later." : {
+
+    },
+    "Little choices. Great adventures." : {
+
+    },
+    "loading.accessibility" : {
+      "comment" : "VoiceOver label for the decorative dumpling loading animation. No visible caption.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка"
+          }
+        }
+      }
+    },
+    "Locked" : {
+
+    },
+    "Locked map node" : {
+
+    },
+    "Log %lld healthy choices" : {
+
+    },
+    "Log food, complete a quest, open a reward, and equip an item." : {
+
+    },
+    "Logs this food choice" : {
+
+    },
+    "Milestone rewards" : {
+
+    },
+    "Not selected" : {
+
+    },
+    "OK" : {
+
+    },
+    "Open gift" : {
+
+    },
+    "Other Food" : {
+
+    },
+    "Play" : {
+
+    },
+    "QUESTS" : {
+
+    },
+    "Ready" : {
+
+    },
+    "Retry" : {
+
+    },
+    "Saves this appearance and opens class selection" : {
+
+    },
+    "Saves this class and continues" : {
+
+    },
+    "Saving…" : {
+
+    },
+    "Search" : {
+
+    },
+    "Selected" : {
+
+    },
+    "Selects this class" : {
+
+    },
+    "STEP %lld/%lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "STEP %1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "Sticker Album" : {
+
+    },
+    "Try On" : {
+
+    },
+    "Unlocked" : {
+
+    },
+    "Unlocks later" : {
+
+    },
+    "View reward" : {
+
+    },
+    "Wardrobe" : {
+
+    },
+    "Your equipped hero" : {
+
+    },
+    "Your healthy choices" : {
+
+    },
+    "Your hero" : {
+
+    },
+    "Your hero, map step %lld" : {
+
+    },
+    "Your progress story starts with your first healthy choice." : {
+
+    },
+    "Your starter outfit is ready. New rewards will appear here." : {
+
+    }
+  },
+  "version" : "1.0"
+}

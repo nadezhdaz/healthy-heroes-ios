@@ -269,17 +269,31 @@ private actor DesignImageLoader {
     }
 }
 
+struct DesignImageReadinessKey: PreferenceKey {
+    static var defaultValue: [String: Bool] = [:]
+
+    static func reduce(value: inout [String: Bool], nextValue: () -> [String: Bool]) {
+        value.merge(nextValue(), uniquingKeysWith: { $0 && $1 })
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var preparedDesignImages: [String: UIImage]? = nil
+}
+
 struct DesignImageView<Placeholder: View>: View {
     let assetID: String
     let contentMode: ContentMode
     @ViewBuilder var placeholder: () -> Placeholder
 
     @State private var image: UIImage?
+    @State private var loadedAssetID: String?
+    @Environment(\.preparedDesignImages) private var preparedImages
     private let resolver = AssetResolver()
 
     var body: some View {
         Group {
-            if let image {
+            if let image = preparedImages?[assetID] ?? image {
                 Image(uiImage: image)
                     .resizable()
                     .aspectRatio(contentMode: contentMode)
@@ -287,11 +301,17 @@ struct DesignImageView<Placeholder: View>: View {
                 placeholder()
             }
         }
+        .preference(key: DesignImageReadinessKey.self, value: [assetID: preparedImages?[assetID] != nil || loadedAssetID == assetID])
         .task(id: assetID) {
+            // A supplied snapshot owns loading, including while its images are still being prepared.
+            guard preparedImages == nil, loadedAssetID != assetID else { return }
+            loadedAssetID = nil
             image = nil
             let loadedImage = await resolver.uiImage(for: assetID)
             guard !Task.isCancelled else { return }
             image = loadedImage
+            // Missing artwork settles on its placeholder instead of blocking the screen forever.
+            loadedAssetID = assetID
         }
     }
 }
