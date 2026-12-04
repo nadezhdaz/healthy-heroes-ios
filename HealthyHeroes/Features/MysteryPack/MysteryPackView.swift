@@ -7,7 +7,7 @@ struct MysteryPackView: View {
     @State private var isSaving = false
     @State private var isEquipped = false
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.effectiveReduceMotion) private var reduceMotion
 
     let rewardIDs: [RewardID]
     let openMysteryPackUseCase: any OpenMysteryPackUseCase

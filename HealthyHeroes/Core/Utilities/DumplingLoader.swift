@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct DumplingLoader: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.effectiveReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @State private var startedAt = Date()
 

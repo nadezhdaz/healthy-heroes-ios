@@ -9,7 +9,7 @@ struct MapView: View {
     @State private var displayedPosition: Double = 0
     @State private var positionStorageKey: String?
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.effectiveReduceMotion) private var reduceMotion
 
     let profileRepository: any ProfileRepository
     let mapConfigRepository: any GameConfigRepository
@@ -150,7 +150,7 @@ struct FigmaMapTile: Identifiable {
 }
 
 struct AdaptiveMapScene: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.effectiveReduceMotion) private var reduceMotion
     let progress: ProgressState
     let displayedPosition: Double
     let config: MapConfig

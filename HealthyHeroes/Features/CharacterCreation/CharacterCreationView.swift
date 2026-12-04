@@ -5,6 +5,7 @@ struct CharacterCreationView: View {
     let createCharacterUseCase: any CreateCharacterUseCase
     let eventBus: AppEventBus
 
+    @Environment(\.effectiveReduceMotion) private var reduceMotion
     @State private var appearance = CharacterAppearance()
     @State private var selectedCategory = CharacterCustomizationCategory.base
     @State private var isSaving = false
@@ -89,7 +90,7 @@ struct CharacterCreationView: View {
             HStack(spacing: 8) {
                 ForEach(CharacterCustomizationCategory.allCases) { category in
                     Button {
-                        withAnimation(.easeInOut(duration: 0.18)) {
+                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) {
                             selectedCategory = category
                         }
                     } label: {
@@ -134,7 +135,7 @@ struct CharacterCreationView: View {
                     )
 
                     Button {
-                        withAnimation(.easeInOut(duration: 0.18)) {
+                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) {
                             appearance = previewAppearance
                         }
                     } label: {

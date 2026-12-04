@@ -1,4 +1,5 @@
 import Foundation
+import UserNotifications
 
 @MainActor
 final class AppDependencyContainer: ObservableObject {
@@ -6,6 +7,7 @@ final class AppDependencyContainer: ObservableObject {
     let eventBus: AppEventBus
     let assetResolver: AssetResolver
     let analytics: AppAnalytics
+    let foodLogReminder: FoodLogReminder
 
     let gameStateRepository: any GameStateRepository
     let profileRepository: any ProfileRepository
@@ -32,6 +34,7 @@ final class AppDependencyContainer: ObservableObject {
         self.eventBus = eventBus
         self.assetResolver = assetResolver
         self.analytics = AppAnalytics(eventBus: eventBus)
+        self.foodLogReminder = FoodLogReminder(center: UNUserNotificationCenter.current())
         self.gameStateRepository = gameStateRepository
         self.profileRepository = gameStateRepository
         self.foodLogRepository = gameStateRepository

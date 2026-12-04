@@ -1,11 +1,27 @@
 import SwiftUI
 
+enum GameMotion: EnvironmentKey {
+    static let preferenceKey = "settings.reduceMotion"
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var reduceGameMotion: Bool {
+        get { self[GameMotion.self] }
+        set { self[GameMotion.self] = newValue }
+    }
+
+    var effectiveReduceMotion: Bool {
+        accessibilityReduceMotion || reduceGameMotion
+    }
+}
+
 struct GameImageButtonStyle: ButtonStyle {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.effectiveReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.92 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.92 : 1)
             .brightness(configuration.isPressed ? -0.08 : 0)
             .contentShape(Rectangle())
             .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)

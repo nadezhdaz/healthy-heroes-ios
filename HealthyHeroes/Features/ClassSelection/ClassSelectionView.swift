@@ -11,6 +11,7 @@ struct ClassSelectionView: View {
     let profileRepository: any ProfileRepository
     let eventBus: AppEventBus
 
+    @Environment(\.effectiveReduceMotion) private var reduceMotion
     @State private var selectedClass: CharacterClass = .knight
     @State private var appearance = CharacterAppearance()
     @State private var errorMessage: String?
@@ -53,7 +54,7 @@ struct ClassSelectionView: View {
                                     isSelected: selectedClass == characterClass,
                                     height: cardHeight
                                 ) {
-                                    withAnimation(.easeInOut(duration: 0.18)) {
+                                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) {
                                         selectedClass = characterClass
                                     }
                                     errorMessage = nil

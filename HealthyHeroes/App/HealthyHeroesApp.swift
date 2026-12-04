@@ -5,6 +5,7 @@ import SwiftUI
 @main
 struct HealthyHeroesApp: App {
     @StateObject private var container = AppDependencyContainer.live()
+    @AppStorage(GameMotion.preferenceKey) private var reduceMotion = false
 
     init() {
         Self.registerDesignFonts()
@@ -13,6 +14,7 @@ struct HealthyHeroesApp: App {
     var body: some Scene {
         WindowGroup {
             AppRootView(container: container)
+                .environment(\.reduceGameMotion, reduceMotion)
         }
     }
 
@@ -118,7 +120,7 @@ private struct AppRootView: View {
         case .miniGames:
             MainHubComingSoonView(title: "MINI GAMES", systemImage: "gamecontroller.fill")
         case .settings:
-            MainHubComingSoonView(title: "SETTINGS", systemImage: "gearshape.fill")
+            SettingsView(reminder: container.foodLogReminder)
         case let .mysteryPack(rewardIDs):
             MysteryPackView(
                 rewardIDs: rewardIDs,
